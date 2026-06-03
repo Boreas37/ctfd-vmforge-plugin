@@ -1,0 +1,10 @@
+{% extends "challenge.html" %}
+
+{# User-facing challenge view: standard challenge body + the VM widget mount. #}
+
+{% block description %}
+  {{ challenge.html | safe }}
+
+  <link rel="stylesheet" href="/plugins/ctfd_vmforge/static/vm-challenge.css">
+  <div class="pw-vm-mount" data-challenge-id="{{ challenge.id }}"></div>
+{% endblock %}

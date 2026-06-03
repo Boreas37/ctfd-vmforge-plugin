@@ -1,0 +1,52 @@
+.pw-vm-widget {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+}
+.pw-controls {
+  margin-bottom: 0.75rem;
+}
+.pw-controls .btn {
+  margin-right: 0.5rem;
+}
+.pw-spinner {
+  font-style: italic;
+  opacity: 0.8;
+}
+.pw-row {
+  margin-bottom: 0.5rem;
+}
+.pw-config {
+  width: 100%;
+  font-family: monospace;
+  font-size: 0.85rem;
+  margin: 0.5rem 0;
+}
+.pw-qr img {
+  max-width: 220px;
+  height: auto;
+  display: block;
+  background: #fff;
+  padding: 6px;
+  border-radius: 4px;
+}
+.pw-countdown-row.warning {
+  border: 1px solid orange;
+  border-radius: 4px;
+  padding: 4px 8px;
+  color: #b35900;
+  background: rgba(255, 165, 0, 0.08);
+}
+.pw-countdown-row.warning .pw-countdown::after {
+  content: " — expiring soon!";
+  font-weight: bold;
+}
+.pw-countdown-row.expired {
+  color: #b00020;
+  font-weight: bold;
+}
+.pw-error {
+  color: #b00020;
+  margin-top: 0.5rem;
+}

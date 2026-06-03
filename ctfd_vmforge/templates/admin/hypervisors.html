@@ -1,0 +1,105 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+  <div class="container">
+    <h1>Proxmox Hypervisors</h1>
+  </div>
+</div>
+
+<div class="container">
+  <button id="pw-add-hv" class="btn btn-success mb-3">Add Hypervisor</button>
+  <div id="pw-toast" class="alert" style="display:none;"></div>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Host</th><th>User</th>
+        <th>Node</th><th>SSL</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="pw-hv-body"></tbody>
+  </table>
+</div>
+
+<script>
+(function () {
+  var API = "/plugins/vmforge/api/admin/hypervisors";
+  var nonce = (window.init && window.init.csrfNonce) || "";
+
+  function toast(msg, ok) {
+    var t = document.getElementById("pw-toast");
+    t.style.display = "block";
+    t.className = "alert " + (ok ? "alert-success" : "alert-danger");
+    t.textContent = msg;
+    setTimeout(function () { t.style.display = "none"; }, 4000);
+  }
+
+  function api(method, url, body) {
+    return fetch(url, {
+      method: method,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "CSRF-Token": nonce },
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) { return r.json(); });
+  }
+
+  function cell(text) {
+    var td = document.createElement("td");
+    td.textContent = text == null ? "" : String(text);
+    return td;
+  }
+
+  function refresh() {
+    api("GET", API).then(function (res) {
+      var body = document.getElementById("pw-hv-body");
+      while (body.firstChild) body.removeChild(body.firstChild);
+      (res.data || []).forEach(function (hv) {
+        var tr = document.createElement("tr");
+        [hv.id, hv.name, hv.host, hv.user, hv.node, hv.verify_ssl].forEach(function (v) {
+          tr.appendChild(cell(v));
+        });
+        var actions = document.createElement("td");
+        var testBtn = document.createElement("button");
+        testBtn.className = "btn btn-sm btn-info";
+        testBtn.textContent = "Test";
+        testBtn.onclick = function () {
+          api("POST", API + "/" + hv.id + "/test").then(function (r) {
+            toast(r.success ? "Connection OK" : ("Failed: " + (r.error || "")), r.success);
+          });
+        };
+        var delBtn = document.createElement("button");
+        delBtn.className = "btn btn-sm btn-danger ml-1";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = function () {
+          if (!confirm("Delete " + hv.name + "?")) return;
+          api("DELETE", API + "/" + hv.id, {}).then(function () { refresh(); });
+        };
+        actions.appendChild(testBtn);
+        actions.appendChild(delBtn);
+        tr.appendChild(actions);
+        body.appendChild(tr);
+      });
+    });
+  }
+
+  document.getElementById("pw-add-hv").onclick = function () {
+    var data = {
+      name: prompt("Name (e.g. pve1)"),
+      host: prompt("Host URL (https://pve:8006)"),
+      user: prompt("User (ctfd@pve)"),
+      token_name: prompt("Token name"),
+      token_value: prompt("Token value (secret)"),
+      node: prompt("Node name"),
+    };
+    if (!data.name) return;
+    api("POST", API, data).then(function (r) {
+      if (r.success) { toast("Created", true); refresh(); }
+      else toast("Error: " + (r.error || ""), false);
+    });
+  };
+
+  refresh();
+})();
+</script>
+{% endblock %}

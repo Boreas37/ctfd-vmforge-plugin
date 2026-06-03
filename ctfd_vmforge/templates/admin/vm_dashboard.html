@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+  <div class="container">
+    <h1>Challenge VMs</h1>
+    <p>Live view of all provisioned VMs (auto-refreshes every 30s).</p>
+  </div>
+</div>
+
+<div class="container">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th><th>User</th><th>Challenge</th><th>VMID</th>
+        <th>VM IP</th><th>Status</th><th>Expires</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="pw-vm-body"></tbody>
+  </table>
+</div>
+
+<script>
+(function () {
+  var API = "/plugins/vmforge/api/admin/vms";
+  var nonce = (window.init && window.init.csrfNonce) || "";
+
+  function cell(text) {
+    var td = document.createElement("td");
+    td.textContent = text == null ? "" : String(text);
+    return td;
+  }
+
+  function refresh() {
+    fetch(API, { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var body = document.getElementById("pw-vm-body");
+        while (body.firstChild) body.removeChild(body.firstChild);
+        (res.data || []).forEach(function (vm) {
+          var tr = document.createElement("tr");
+          [vm.id, vm.user_name, vm.challenge_name, vm.proxmox_vmid,
+           vm.vm_ip, vm.status, vm.expires_at].forEach(function (v) {
+            tr.appendChild(cell(v));
+          });
+          var actions = document.createElement("td");
+          var btn = document.createElement("button");
+          btn.className = "btn btn-sm btn-danger";
+          btn.textContent = "Force Destroy";
+          btn.onclick = function () {
+            if (!confirm("Force destroy VM #" + vm.id + "?")) return;
+            fetch(API + "/" + vm.id, {
+              method: "DELETE",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json", "CSRF-Token": nonce },
+              body: "{}",
+            }).then(function () { refresh(); });
+          };
+          actions.appendChild(btn);
+          tr.appendChild(actions);
+          body.appendChild(tr);
+        });
+      });
+  }
+
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+{% endblock %}

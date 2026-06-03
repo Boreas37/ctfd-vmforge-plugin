@@ -1,0 +1,49 @@
+{# Admin create/update form fragment for a VM challenge.
+   CTFd loads this for the "create" and "update" challenge templates. #}
+
+<div class="form-group">
+  <label>Template VMID<br>
+    <small class="form-text text-muted">Proxmox VMID of the template to clone.</small>
+  </label>
+  <input type="number" class="form-control" name="template_vmid"
+         value="{{ challenge.template_vmid if challenge else '' }}" required>
+</div>
+
+<div class="form-group">
+  <label>CPU Cores</label>
+  <input type="number" class="form-control" name="cpu_cores"
+         value="{{ challenge.cpu_cores if challenge else 2 }}">
+</div>
+
+<div class="form-group">
+  <label>RAM (MB)</label>
+  <input type="number" class="form-control" name="ram_mb"
+         value="{{ challenge.ram_mb if challenge else 2048 }}">
+</div>
+
+<div class="form-group">
+  <label>Disk (GB)</label>
+  <input type="number" class="form-control" name="disk_gb"
+         value="{{ challenge.disk_gb if challenge else 20 }}">
+</div>
+
+<div class="form-group">
+  <label>TTL (seconds)<br>
+    <small class="form-text text-muted">VM is auto-destroyed after this many seconds.</small>
+  </label>
+  <input type="number" class="form-control" name="ttl_seconds"
+         value="{{ challenge.ttl_seconds if challenge else 3600 }}">
+</div>
+
+<div class="form-group">
+  <label>Cloud-init script (optional)</label>
+  <textarea class="form-control" name="cloud_init_script" rows="5">{{ challenge.cloud_init_script if challenge else '' }}</textarea>
+</div>
+
+<div class="form-group">
+  <label>Extra AllowedIPs CIDRs (optional)<br>
+    <small class="form-text text-muted">Comma-separated CIDRs beyond the VM IP.</small>
+  </label>
+  <input type="text" class="form-control" name="wg_allowed_ips_extra"
+         value="{{ challenge.wg_allowed_ips_extra if challenge else '' }}">
+</div>
